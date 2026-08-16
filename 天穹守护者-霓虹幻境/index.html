@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>天穹守护者 · 霓虹幻境</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game" width="600" height="900"></canvas>
+      <div id="scanlines"></div>
+      <div id="vignette"></div>
+
+      <!-- HUD -->
+      <div id="hud">
+        <div class="hud-left">
+          <div class="hud-row">
+            <span class="hud-label">HP</span>
+            <div class="bar"><div id="hp-bar" class="bar-fill hp"></div></div>
+          </div>
+          <div class="hud-row">
+            <span class="hud-label">BOMB</span>
+            <div class="bar"><div id="energy-bar" class="bar-fill energy"></div></div>
+          </div>
+          <div class="hud-row boss-row" style="display:none">
+            <span class="hud-label" id="boss-name">BOSS</span>
+            <div class="bar"><div id="boss-bar" class="bar-fill boss"></div></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-stat"><span class="hud-icon" style="color:var(--cyan)">★</span><span id="hud-score">0</span></div>
+          <div class="hud-stat"><span class="hud-icon" style="color:var(--yellow)">¢</span><span id="hud-gold">0</span></div>
+          <div class="hud-stat"><span id="hud-weapon">脉冲激光 Lv1</span></div>
+          <div class="hud-stat"><span id="hud-level">边境巡逻</span></div>
+          <div id="hud-buffs"></div>
+          <div class="hud-fps" id="hud-fps">60</div>
+        </div>
+      </div>
+
+      <!-- 预警横幅 -->
+      <div id="warning-banner">警告</div>
+      <div id="toasts"></div>
+
+      <!-- 屏幕层 -->
+      <div id="screens">
+        <!-- 主菜单 -->
+        <div id="screen-menu" class="screen active">
+          <div class="logo">
+            <div class="logo-sub">NEON MAKAI · 霓虹幻境</div>
+            <h1 class="logo-main">天穹守护者</h1>
+            <div class="logo-tag">— 翡翠水面 · 黑猫引路 · 弹幕狂想 —</div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">选择战机</div>
+            <div id="ship-select" class="ship-select"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">难度</div>
+            <div id="diff-select" class="diff-select"></div>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-start" class="btn primary">开始任务</button>
+            <button id="btn-shop" class="btn">军械商店</button>
+            <button id="btn-codex" class="btn">增益图鉴</button>
+            <button id="btn-settings" class="btn">设置</button>
+          </div>
+        </div>
+
+        <!-- 商店 -->
+        <div id="screen-shop" class="screen">
+          <h2 class="screen-title">军械商店</h2>
+          <div class="shop-gold">金币：<span id="shop-gold">0</span></div>
+          <div id="shop-list" class="shop-list"></div>
+          <button class="btn back" data-back>返回</button>
+        </div>
+
+        <!-- 图鉴 -->
+        <div id="screen-codex" class="screen">
+          <h2 class="screen-title">增益图鉴</h2>
+          <div id="codex-list" class="codex-list"></div>
+          <button class="btn back" data-back>返回</button>
+        </div>
+
+        <!-- 设置 -->
+        <div id="screen-settings" class="screen">
+          <h2 class="screen-title">游戏设置</h2>
+          <div class="settings-list">
+            <label>操作模式
+              <select id="setting-control">
+                <option value="mouse">鼠标/触摸跟随</option>
+                <option value="keyboard">键盘方向</option>
+              </select>
+            </label>
+            <label>自动开火 <input type="checkbox" id="setting-autofire" checked /></label>
+            <label>画面质量
+              <select id="setting-quality">
+                <option value="high">高</option>
+                <option value="low">低</option>
+              </select>
+            </label>
+            <label>显示擦弹圈 <input type="checkbox" id="setting-hitbox" checked /></label>
+            <label>静音 <input type="checkbox" id="setting-mute" /></label>
+          </div>
+          <button class="btn back" data-back>返回</button>
+        </div>
+
+        <!-- 暂停 -->
+        <div id="screen-pause" class="screen">
+          <h2 class="screen-title">暂停</h2>
+          <button id="btn-resume" class="btn primary">继续</button>
+          <button id="btn-pause-menu" class="btn">返回主菜单</button>
+        </div>
+
+        <!-- 结束 -->
+        <div id="screen-gameover" class="screen">
+          <h2 id="gameover-title" class="screen-title">任务失败</h2>
+          <div class="result-row">得分：<span id="final-score">0</span></div>
+          <div class="result-row">持有金币：<span id="final-gold">0</span></div>
+          <button id="btn-retry" class="btn primary">再试一次</button>
+          <button id="btn-gameover-menu" class="btn">返回主菜单</button>
+        </div>
+
+        <!-- 关卡完成 -->
+        <div id="screen-levelclear" class="screen">
+          <h2 id="clear-title" class="screen-title">关卡完成</h2>
+          <div class="result-row">得分：<span id="clear-score">0</span></div>
+          <div class="result-row">本关金币：<span id="clear-gold">0</span></div>
+          <button id="btn-next" class="btn primary">下一关</button>
+          <button id="btn-clear-menu" class="btn">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/utils.js?v=3"></script>
+  <script src="src/config.js?v=3"></script>
+  <script src="src/gfx.js?v=3"></script>
+  <script src="src/audio.js?v=3"></script>
+  <script src="src/entities.js?v=3"></script>
+  <script src="src/engine.js?v=3"></script>
+</body>
+</html>
